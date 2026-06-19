@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="neo-mint">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEO-TYPE | Brutalist Typing Trainer</title>
+  <meta name="description" content="Improve your typing speed and accuracy with NEO-TYPE, a premium Neobrutalist typing trainer featuring keyboard sound synthesis, live stats, and history tracking.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header class="main-header">
+      <div class="logo-box">
+        <h1 class="logo-text">NEO-TYPE</h1>
+      </div>
+      <div class="marquee-container">
+        <div class="marquee-content">
+          <span>★ TYPE FAST ★ GET SHARP ★ EMPOWER YOUR FINGERS ★ BRUTAL ACCURACY ★ NO EXCUSES ★ TYPE FAST ★ GET SHARP ★</span>
+        </div>
+      </div>
+      <div class="theme-panel">
+        <label for="theme-select" class="control-label">THEME:</label>
+        <div class="select-wrapper">
+          <select id="theme-select">
+            <option value="neo-mint">NEO MINT</option>
+            <option value="cyber-yellow">CYBER YELLOW</option>
+            <option value="bubblegum-pink">BUBBLEGUM PINK</option>
+            <option value="retro-tangerine">RETRO TANGERINE</option>
+            <option value="dark-brutal">DARK BRUTAL</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      
+      <!-- Top Control Bar (Configurator) -->
+      <section class="config-bar brutal-card">
+        <div class="config-group">
+          <span class="group-title">MODE:</span>
+          <div class="btn-group" id="mode-group">
+            <button class="brutal-btn active" data-mode="time">TIME</button>
+            <button class="brutal-btn" data-mode="words">WORDS</button>
+            <button class="brutal-btn" data-mode="custom">CUSTOM</button>
+          </div>
+        </div>
+
+        <div class="config-group" id="submode-time-container">
+          <span class="group-title">DURATION:</span>
+          <div class="btn-group" id="time-group">
+            <button class="brutal-btn active" data-time="15">15s</button>
+            <button class="brutal-btn" data-time="30">30s</button>
+            <button class="brutal-btn" data-time="60">60s</button>
+          </div>
+        </div>
+
+        <div class="config-group hidden" id="submode-words-container">
+          <span class="group-title">WORDS:</span>
+          <div class="btn-group" id="words-group">
+            <button class="brutal-btn" data-count="25">25</button>
+            <button class="brutal-btn active" data-count="50">50</button>
+            <button class="brutal-btn" data-count="100">100</button>
+          </div>
+        </div>
+
+        <div class="config-group" id="category-container">
+          <span class="group-title">TEXT:</span>
+          <div class="btn-group" id="category-group">
+            <button class="brutal-btn active" data-category="words">WORDS</button>
+            <button class="brutal-btn" data-category="quotes">QUOTES</button>
+            <button class="brutal-btn" data-category="code">CODE</button>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <span class="group-title">SOUND:</span>
+          <div class="btn-group" id="sound-group">
+            <button class="brutal-btn active" data-sound="cherry-blue">CLICKY</button>
+            <button class="brutal-btn" data-sound="cherry-red">LINEAR</button>
+            <button class="brutal-btn" data-sound="bubble">BUBBLE</button>
+            <button class="brutal-btn" data-sound="mute">MUTE</button>
+          </div>
+        </div>
+
+        <div class="config-group">
+          <span class="group-title">DIFFICULTY:</span>
+          <div class="btn-group" id="difficulty-group">
+            <button class="brutal-btn active" data-difficulty="normal">NORMAL</button>
+            <button class="brutal-btn" data-difficulty="sudden-death" title="1 mistake = test fails">SUDDEN</button>
+            <button class="brutal-btn" data-difficulty="blind" title="Text color does not change highlight">BLIND</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Custom Text Input Drawer (hidden by default) -->
+      <section class="custom-text-drawer brutal-card hidden" id="custom-text-drawer">
+        <span class="group-title">PASTE CUSTOM TEXT:</span>
+        <textarea id="custom-text-input" placeholder="Type or paste your own custom text here... (minimum 5 words)"></textarea>
+        <button class="brutal-btn active" id="apply-custom-text">APPLY CUSTOM TEXT</button>
+      </section>
+
+      <!-- Live Dashboard Grid -->
+      <section class="dashboard-grid">
+        <div class="dash-card brutal-card card-wpm">
+          <span class="dash-label">WPM</span>
+          <span class="dash-value" id="live-wpm">0</span>
+        </div>
+        <div class="dash-card brutal-card card-acc">
+          <span class="dash-label">ACCURACY</span>
+          <span class="dash-value" id="live-acc">100%</span>
+        </div>
+        <div class="dash-card brutal-card card-timer">
+          <span class="dash-label" id="timer-label">TIME</span>
+          <span class="dash-value" id="live-timer">30</span>
+        </div>
+        <div class="dash-card brutal-card card-errors">
+          <span class="dash-label">ERRORS</span>
+          <span class="dash-value" id="live-errors">0</span>
+        </div>
+      </section>
+
+      <!-- The Main Typing Area -->
+      <section class="typing-container brutal-card" id="typing-container">
+        <!-- Overlay to prompt focus -->
+        <div class="focus-overlay" id="focus-overlay">
+          <div class="overlay-content">
+            <svg class="key-icon" viewBox="0 0 24 24" width="48" height="48">
+              <path fill="currentColor" d="M19 19H5V5h14v14M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2m-2 10H7v2h10v-2m0-4H7v2h10V9z"/>
+            </svg>
+            <p class="overlay-text">CLICK HERE OR PRESS ANY KEY TO START TYPING</p>
+          </div>
+        </div>
+
+        <!-- Words Display Container -->
+        <div class="words-wrapper" id="words-wrapper"></div>
+
+        <!-- Reset Button -->
+        <button class="brutal-btn reset-btn" id="restart-btn" title="Restart test (Esc)">
+          <svg viewBox="0 0 24 24" width="20" height="20">
+            <path fill="currentColor" d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+          </svg>
+          RESET
+        </button>
+
+        <!-- Hidden input for mobile keyboard and focus tracking -->
+        <input type="text" id="keyboard-capture" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </section>
+
+      <!-- Visual Virtual Keyboard -->
+      <section class="keyboard-container brutal-card">
+        <div class="keyboard-row">
+          <div class="key" id="key-Backquote">`</div>
+          <div class="key" id="key-Digit1">1</div>
+          <div class="key" id="key-Digit2">2</div>
+          <div class="key" id="key-Digit3">3</div>
+          <div class="key" id="key-Digit4">4</div>
+          <div class="key" id="key-Digit5">5</div>
+          <div class="key" id="key-Digit6">6</div>
+          <div class="key" id="key-Digit7">7</div>
+          <div class="key" id="key-Digit8">8</div>
+          <div class="key" id="key-Digit9">9</div>
+          <div class="key" id="key-Digit0">0</div>
+          <div class="key" id="key-Minus">-</div>
+          <div class="key" id="key-Equal">=</div>
+          <div class="key backspace-key" id="key-Backspace">Backspace</div>
+        </div>
+        <div class="keyboard-row">
+          <div class="key tab-key" id="key-Tab">Tab</div>
+          <div class="key" id="key-KeyQ">Q</div>
+          <div class="key" id="key-KeyW">W</div>
+          <div class="key" id="key-KeyE">E</div>
+          <div class="key" id="key-KeyR">R</div>
+          <div class="key" id="key-KeyT">T</div>
+          <div class="key" id="key-KeyY">Y</div>
+          <div class="key" id="key-KeyU">U</div>
+          <div class="key" id="key-KeyV">V</div> <!-- Wait, QWERTY row has U, I, O, P. Let's fix this row: Tab Q W E R T Y U I O P [ ] \ -->
+          <div class="key" id="key-KeyI">I</div>
+          <div class="key" id="key-KeyO">O</div>
+          <div class="key" id="key-KeyP">P</div>
+          <div class="key" id="key-BracketLeft">[</div>
+          <div class="key" id="key-BracketRight">]</div>
+          <div class="key backslash-key" id="key-Backslash">\</div>
+        </div>
+        <div class="keyboard-row">
+          <div class="key caps-key" id="key-CapsLock">Caps Lock</div>
+          <div class="key" id="key-KeyA">A</div>
+          <div class="key" id="key-KeyS">S</div>
+          <div class="key" id="key-KeyD">D</div>
+          <div class="key" id="key-KeyF">F</div>
+          <div class="key" id="key-KeyG">G</div>
+          <div class="key" id="key-KeyH">H</div>
+          <div class="key" id="key-KeyJ">J</div>
+          <div class="key" id="key-KeyK">K</div>
+          <div class="key" id="key-KeyL">L</div>
+          <div class="key" id="key-Semicolon">;</div>
+          <div class="key" id="key-Quote">'</div>
+          <div class="key enter-key" id="key-Enter">Enter</div>
+        </div>
+        <div class="keyboard-row">
+          <div class="key shift-key-l" id="key-ShiftLeft">Shift</div>
+          <div class="key" id="key-KeyZ">Z</div>
+          <div class="key" id="key-KeyX">X</div>
+          <div class="key" id="key-KeyC">C</div>
+          <div class="key" id="key-KeyV">V</div>
+          <div class="key" id="key-KeyB">B</div>
+          <div class="key" id="key-KeyN">N</div>
+          <div class="key" id="key-KeyM">M</div>
+          <div class="key" id="key-Comma">,</div>
+          <div class="key" id="key-Period">.</div>
+          <div class="key" id="key-Slash">/</div>
+          <div class="key shift-key-r" id="key-ShiftRight">Shift</div>
+        </div>
+        <div class="keyboard-row">
+          <div class="key ctrl-key" id="key-ControlLeft">Ctrl</div>
+          <div class="key win-key" id="key-MetaLeft">Win</div>
+          <div class="key alt-key" id="key-AltLeft">Alt</div>
+          <div class="key space-key" id="key-Space">Space</div>
+          <div class="key alt-key" id="key-AltRight">Alt</div>
+          <div class="key win-key" id="key-MetaRight">Win</div>
+          <div class="key menu-key" id="key-ContextMenu">Menu</div>
+          <div class="key ctrl-key" id="key-ControlRight">Ctrl</div>
+        </div>
+      </section>
+
+      <!-- Stats, History & Analytics Section -->
+      <section class="analytics-section">
+        <!-- SVG History Chart -->
+        <div class="chart-container brutal-card">
+          <div class="chart-header">
+            <h2 class="section-title">WPM PERFORMANCE HISTORY</h2>
+            <button class="brutal-btn" id="clear-history-btn">CLEAR HISTORY</button>
+          </div>
+          <div class="chart-wrapper">
+            <!-- Custom responsive SVG path chart generated in JS -->
+            <svg id="history-svg" viewBox="0 0 600 240" preserveAspectRatio="none">
+              <!-- Grid lines -->
+              <line x1="40" y1="20" x2="580" y2="20" class="chart-grid-line" />
+              <line x1="40" y1="70" x2="580" y2="70" class="chart-grid-line" />
+              <line x1="40" y1="120" x2="580" y2="120" class="chart-grid-line" />
+              <line x1="40" y1="170" x2="580" y2="170" class="chart-grid-line" />
+              <line x1="40" y1="220" x2="580" y2="220" class="chart-grid-line-bottom" />
+              <!-- Y-axis labels -->
+              <text x="15" y="25" class="chart-axis-label">120</text>
+              <text x="15" y="75" class="chart-axis-label">90</text>
+              <text x="15" y="125" class="chart-axis-label">60</text>
+              <text x="15" y="175" class="chart-axis-label">30</text>
+              <text x="15" y="225" class="chart-axis-label">0</text>
+              <!-- Chart data will be drawn here dynamically -->
+              <g id="chart-data-lines"></g>
+              <g id="chart-data-dots"></g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Key Accuracy Analytics and Recent Matches -->
+        <div class="analytics-side-grid">
+          <!-- Keyboard Heatmap / Mistake keys list -->
+          <div class="brutal-card analytics-subcard">
+            <h3 class="subcard-title">MISTAKEN KEYS</h3>
+            <p class="subcard-desc">Keys you mistyped the most in your recent tests.</p>
+            <div class="mistake-keys-container" id="mistake-keys-container">
+              <span class="no-data-msg">No mistakes logged yet! Keep practicing.</span>
+            </div>
+          </div>
+
+          <!-- History Table -->
+          <div class="brutal-card analytics-subcard">
+            <h3 class="subcard-title">RECENT RESULTS</h3>
+            <div class="table-wrapper">
+              <table class="history-table" id="history-table">
+                <thead>
+                  <tr>
+                    <th>MODE</th>
+                    <th>WPM</th>
+                    <th>ACC</th>
+                    <th>ERRORS</th>
+                    <th>DATE</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody">
+                  <!-- History populated dynamically -->
+                  <tr>
+                    <td colspan="5" style="text-align: center;">No games played yet!</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer info -->
+    <footer class="main-footer">
+      <p>NEO-TYPE V1.0.0 // DESIGNED UNDER BRUTALIST UI GUIDELINES. NO BLUR. NO RADIUS. ALL POWER.</p>
+      <p>PRESS <kbd>Esc</kbd> OR CLICK THE RESET BUTTON TO RESTART THE TEST.</p>
+    </footer>
+
+  </div>
+
+  <!-- JavaScript file -->
+  <script src="app.js"></script>
+</body>
+</html>
